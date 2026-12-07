@@ -1,0 +1,198 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #101722;
+  --color-paper: #f8fafc;
+  --color-night: #0b1018;
+  --color-night-2: #131b27;
+  --color-signal: #2563eb;
+  --color-signal-dark: #1d4ed8;
+  --color-signal-light: #60a5fa;
+  --color-slate: #64748b;
+  --color-mist: #94a3b8;
+  --color-rule: #e2e8f0;
+  --color-rule-dark: #223044;
+
+  --font-sans:
+    var(--font-zen), "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+  --font-display: var(--font-grotesk), var(--font-zen), sans-serif;
+
+  --radius-panel: 4px;
+  --radius-control: 6px;
+
+  --shadow-depth: 0 30px 60px -30px rgb(11 16 24 / 0.45);
+
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.9;
+    letter-spacing: 0.02em;
+    font-feature-settings: "palt" 0;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    line-height: 1.3;
+    letter-spacing: 0;
+    font-feature-settings: "palt" 1;
+    word-break: auto-phrase;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  p,
+  dd,
+  dt,
+  li,
+  summary {
+    text-wrap: pretty;
+    /* Phrase-aware line breaking for Japanese (Chromium); harmless elsewhere. */
+    word-break: auto-phrase;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-signal-light);
+  }
+  ::selection {
+    background: var(--color-signal);
+    color: #fff;
+  }
+}
+
+@layer components {
+  .container-x {
+    width: 100%;
+    max-width: 1360px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .container-x {
+      padding-inline: 2.5rem;
+    }
+  }
+  .grid-12 {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+  .latin {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    font-feature-settings: normal;
+  }
+  /* The brand period. A blue square that ends the line. */
+  .period {
+    display: inline-block;
+    width: 0.2em;
+    height: 0.2em;
+    margin-left: 0.06em;
+    background: var(--color-signal);
+    vertical-align: baseline;
+  }
+  .on-dark .period {
+    background: var(--color-signal-light);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Hero: the page's single orchestrated moment. CSS-only so it runs before hydration. */
+.hero-line {
+  animation: hero-rise 0.9s var(--ease-out-quart) both;
+}
+.hero-period {
+  animation: hero-dot 0.5s 0.75s var(--ease-out-quart) both;
+}
+.hero-fade {
+  animation: hero-fade 0.8s 0.45s var(--ease-out-quart) both;
+}
+/* Main mockup is the LCP element: paint immediately, only transform (no clip/opacity). */
+.hero-settle {
+  animation: hero-settle 1.2s var(--ease-out-quart) both;
+}
+@keyframes hero-settle {
+  from {
+    transform: translateY(24px) scale(0.985);
+  }
+}
+.hero-wipe {
+  animation: hero-wipe 1s 0.5s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@keyframes hero-rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+@keyframes hero-dot {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes hero-wipe {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.on-signal :focus-visible {
+  outline-color: #fff;
+}
+
+/* FAQ: native <details>, animated height where supported (progressive enhancement). */
+:root {
+  interpolate-size: allow-keywords;
+}
+details.faq::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition:
+    block-size 0.35s var(--ease-out-quart),
+    content-visibility 0.35s allow-discrete;
+}
+details.faq[open]::details-content {
+  block-size: auto;
+}
