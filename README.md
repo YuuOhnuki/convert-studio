@@ -54,19 +54,28 @@ Copy `.env.example` to `.env.local` for local work; set the same values in Cloud
 The form endpoint is public by nature (it is called from the browser). Never put API secrets in
 `NEXT_PUBLIC_*` variables.
 
-## Deploy to Cloudflare Pages
+## Deploy to Cloudflare
 
-1. Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git → select this repo.
-2. Framework preset: **Next.js (Static HTML Export)**.
-   - Production branch: `main`
-   - Build command: `npm run build`
-   - Build output directory: `out`
-3. Environment variables: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_FORM_ENDPOINT`, and `NODE_VERSION=22`.
-4. Deploy. Every push to `main` redeploys; pull requests get preview URLs.
+The output is plain static files, so either product works.
 
-Free plan (checked 2026-12): 500 builds/month, 1 concurrent build, 20,000 files, 25 MiB per file.
-`public/_headers` sets caching and basic security headers.
-Workers Static Assets is an alternative; this repo works with either since the output is plain files.
+### Workers (Static Assets) — current setup
+
+`wrangler.jsonc` deploys `./out` as a static-assets-only Worker (no server code).
+
+- Build command: `npm run build`
+- Deploy command: `npx wrangler deploy`
+- Build variables: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_FORM_ENDPOINT`
+
+Without `wrangler.jsonc`, `wrangler deploy` auto-detects Next.js and tries to set up OpenNext (SSR),
+which fails for a static export. Keep the file.
+
+### Pages (alternative)
+
+Framework preset **Next.js (Static HTML Export)**, build command `npm run build`, output `out`.
+Pages ignores `wrangler.jsonc` unless it has `pages_build_output_dir`.
+
+Free plan (Pages, checked 2026-12): 500 builds/month, 1 concurrent build, 20,000 files, 25 MiB per file.
+`public/_headers` sets caching and basic security headers (supported by both Workers and Pages).
 GitHub Pages is not used because its terms restrict commercial sites.
 
 ## Before launch

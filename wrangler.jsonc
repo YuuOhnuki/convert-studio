@@ -1,0 +1,12 @@
+{
+  // Static-assets-only Worker: deploys the Next.js static export in ./out.
+  // Having this file stops `wrangler deploy` from auto-configuring OpenNext (SSR), which this site does not use.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "convert-studio",
+  "compatibility_date": "2026-12-03",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+  },
+}
