@@ -62,7 +62,11 @@ The output is plain static files, so either product works.
 
 - Build command: `npm run build`
 - Deploy command: `npx wrangler deploy`
+- Preview command for non-production branches: `npx wrangler preview`
 - Build variables: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_FORM_ENDPOINT`
+
+Keep the empty `previews` block for static-only preview builds. Set `NEXT_PUBLIC_*` values in
+Workers Builds for the appropriate build environment so Next.js can inline them at build time.
 
 Without `wrangler.jsonc`, `wrangler deploy` auto-detects Next.js and tries to set up OpenNext (SSR),
 which fails for a static export. Keep the file.
