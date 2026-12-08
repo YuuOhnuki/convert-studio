@@ -9,7 +9,6 @@ export const metadata: Metadata = {
   openGraph: { url: "/privacy/" },
 };
 
-// DRAFT — review with the operator (and a professional if needed) before launch.
 const sections = [
   {
     h: "取得する情報",
@@ -33,7 +32,7 @@ const sections = [
   {
     h: "外部サービスの利用",
     p: [
-      "お問い合わせの受付には外部のフォーム送信サービスを利用する場合があります。入力内容は当該サービスを経由して当方に送信され、当該サービスの規約およびプライバシーポリシーに従って取り扱われます。",
+      "お問い合わせフォームの入力内容は、外部のフォーム送信サービス Formspree を経由して当方へ送信されます。",
       "当サイトはアクセス解析ツールを導入する場合があります。導入した場合は、このページで使用するツールと取得する情報を明示します。",
     ],
   },
@@ -87,13 +86,19 @@ export default function PrivacyPage() {
                   <dt className="text-slate">名称</dt>
                   <dd>{site.name}</dd>
                   <dt className="text-slate">運営者</dt>
-                  <dd>{site.operator ?? "準備中"}</dd>
+                  <dd>{site.operator}</dd>
                   <dt className="text-slate">連絡先</dt>
-                  <dd>{site.email ?? "お問い合わせフォームより受付（準備中）"}</dd>
+                  <dd className="break-all">
+                    <a href={`mailto:${site.email}`} className="underline underline-offset-4">
+                      {site.email}
+                    </a>
+                  </dd>
                 </dl>
               </li>
             </ol>
-            <p className="mt-16 text-sm text-slate">制定日：準備中</p>
+            <p className="mt-16 text-sm text-slate">
+              制定日：<time dateTime={site.privacyEffectiveDate}>{site.privacyEffectiveDate}</time>
+            </p>
           </div>
         </div>
       </div>

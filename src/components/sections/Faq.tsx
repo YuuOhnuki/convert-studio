@@ -3,7 +3,7 @@ import { SectionIndex } from "@/components/ui/SectionIndex";
 
 export function Faq() {
   return (
-    <section id="faq" aria-labelledby="faq-title" className="py-24 md:py-36">
+    <section id="faq" aria-labelledby="faq-title" className="py-16 md:py-36">
       <div className="container-x">
         <SectionIndex id="faq-title" name="FAQ" title="よくあるご質問" />
         <div className="grid-12 mt-12 md:mt-16">

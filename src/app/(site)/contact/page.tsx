@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ContactForm } from "@/components/sections/ContactForm";
+import { isFormReady, site } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "お問い合わせ・無料相談",
@@ -25,15 +26,26 @@ export default function ContactPage() {
       />
       <div className="container-x pb-24 md:pb-36">
         <div className="grid-12 gap-y-12">
-          <aside className="col-span-12 md:col-span-3">
+          <aside className="order-2 col-span-12 md:order-0 md:col-span-3">
             <ul className="space-y-4 border-t border-rule pt-6 text-sm leading-[1.85] text-slate">
-              {notes.map((n) => (
-                <li key={n}>{n}</li>
-              ))}
+              {isFormReady() && notes.map((n) => <li key={n}>{n}</li>)}
+              <li>
+                メールでのご連絡は{" "}
+                <a href={`mailto:${site.email}`} className="break-all font-bold underline">
+                  {site.email}
+                </a>
+                へお送りください。
+              </li>
             </ul>
           </aside>
           <div className="col-span-12 md:col-span-9 lg:col-span-8">
-            <ContactForm />
+            {isFormReady() ? (
+              <ContactForm />
+            ) : (
+              <p className="rounded-[var(--radius-panel)] border border-rule bg-white p-6">
+                現在はメールでご相談を受け付けています。
+              </p>
+            )}
           </div>
         </div>
       </div>

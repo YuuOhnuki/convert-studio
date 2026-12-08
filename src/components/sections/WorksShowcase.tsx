@@ -3,14 +3,14 @@ import { ArrowRight } from "lucide-react";
 import { works } from "@/content/works";
 import { SectionIndex } from "@/components/ui/SectionIndex";
 import { SampleBadge } from "@/components/ui/SampleBadge";
-import { RevealImage } from "@/components/portfolio/RevealImage";
+import { WorkImage } from "@/components/portfolio/WorkImage";
 
 export function WorksShowcase({ headingLevel = "h2" }: { headingLevel?: "h2" | "h1" }) {
   return (
     <section
       id="works"
       aria-labelledby="works-title"
-      className={headingLevel === "h2" ? "py-24 md:py-36" : "pb-24 md:pb-36"}
+      className={headingLevel === "h2" ? "py-16 md:py-36" : "pb-24 md:pb-36"}
     >
       <div className="container-x">
         {headingLevel === "h2" && (
@@ -37,14 +37,13 @@ export function WorksShowcase({ headingLevel = "h2" }: { headingLevel?: "h2" | "
                 href={`/works/${w.slug}/`}
                 tabIndex={-1}
                 aria-hidden
-                className={`col-span-12 block lg:col-span-8 ${i % 2 ? "lg:order-2 lg:col-start-5" : ""}`}
+                className={`col-span-12 block overflow-hidden rounded-[var(--radius-panel)] lg:col-span-8 ${i % 2 ? "lg:order-2 lg:col-start-5" : ""}`}
               >
-                <RevealImage
-                  src={w.thumb}
+                <WorkImage
+                  image={w.slug}
                   alt=""
-                  width={1440}
-                  height={900}
-                  className="aspect-[16/10] object-cover object-top"
+                  sizes="(min-width: 1360px) 850px, (min-width: 1024px) 65vw, calc(100vw - 40px)"
+                  className="aspect-[16/10] transition-transform duration-500 group-hover:scale-[1.025]"
                   priority={headingLevel === "h1" && i === 0}
                 />
               </Link>

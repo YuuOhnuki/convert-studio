@@ -5,7 +5,7 @@ import { Logo } from "@/components/ui/Logo";
 
 export function Footer() {
   return (
-    <footer className="on-dark bg-night pb-24 text-white md:pb-0">
+    <footer className="on-dark bg-night pb-24 text-white md:pb-0" data-menu-background>
       <div className="container-x grid-12 gap-y-12 pt-20 pb-12">
         <div className="col-span-12 md:col-span-5">
           <Logo id="footer-logo" dark className="h-6 w-auto text-white" />
@@ -51,7 +51,7 @@ export function Footer() {
             <ul className="space-y-3">
               <li>
                 <Link href="/contact/" className="hover:text-signal-light">
-                  お問い合わせ
+                  お問い合わせ先
                 </Link>
               </li>
               <li>

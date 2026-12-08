@@ -42,3 +42,4 @@ for (const s of shots) {
   await page.close();
 }
 await browser.close();
+await import("./resize-works.mjs");

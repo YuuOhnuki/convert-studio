@@ -26,5 +26,5 @@ free Unsplash License (not Unsplash+).
 
 ## Fonts
 
-Space Grotesk, Zen Kaku Gothic New, Oswald, Cormorant Garamond — Google Fonts, SIL Open Font
+Space Grotesk, Oswald, Cormorant Garamond — Google Fonts, SIL Open Font
 License 1.1, self-hosted at build time by `next/font`.

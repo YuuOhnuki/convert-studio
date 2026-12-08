@@ -1,0 +1,18 @@
+{
+  "axis": {
+    "version": "c4b159c3a987",
+    "widths": [384, 768, 1440]
+  },
+  "axis-mobile": {
+    "version": "af794cc83ad2",
+    "widths": [240, 480, 780]
+  },
+  "lumina": {
+    "version": "71a9276a8579",
+    "widths": [384, 768, 1440]
+  },
+  "lumina-mobile": {
+    "version": "3ac3e3fe2f09",
+    "widths": [240, 480, 780]
+  }
+}

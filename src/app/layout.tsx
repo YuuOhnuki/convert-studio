@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, Zen_Kaku_Gothic_New } from "next/font/google";
+import { Space_Grotesk } from "next/font/google";
 import { site } from "@/config/site";
 import "./globals.css";
 
@@ -7,15 +7,6 @@ const grotesk = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-grotesk",
   display: "swap",
-});
-
-// Japanese glyphs are delivered as unicode-range chunks; skip preload to keep LCP lean.
-const zen = Zen_Kaku_Gothic_New({
-  weight: ["400", "700"],
-  subsets: ["latin"],
-  variable: "--font-zen",
-  display: "swap",
-  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -42,7 +33,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ja" className={`${grotesk.variable} ${zen.variable}`}>
+    <html lang="ja" className={grotesk.variable}>
       <body>{children}</body>
     </html>
   );

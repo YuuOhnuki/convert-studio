@@ -39,7 +39,7 @@ On dark backgrounds secondary text is `#94A3B8` (contrast ≥ 7:1 on `night`).
 ## Type
 
 - **Space Grotesk** (variable) — Latin display: wordmark-adjacent text, section index names, prices, step numbers.
-- **Zen Kaku Gothic New** (400/500/700) — all Japanese text, headings and body.
+- **Platform Japanese sans-serif** — Hiragino Sans, Yu Gothic or Meiryo according to the device.
 
 Scale (rem, ~1.25 ratio, fluid on display sizes):
 `12 · 14 · 16 · 18 · 22 · 28 · 36 · clamp(40–64) · clamp(44–112 hero)`.
@@ -74,7 +74,7 @@ Depth only by overlap and one shadow: `0 30px 60px -30px rgb(11 16 24 / .45)`.
 One orchestrated moment: hero headline lines rise from a mask (staggered), then the
 mockups reveal with a clip-path wipe. Everything else is user-triggered: CTA arrow
 nudge on hover, work image scale on hover, FAQ expand, mobile menu fade.
-`MotionConfig reducedMotion="user"` + CSS `prefers-reduced-motion` guard.
+CSS handles these effects with a `prefers-reduced-motion` guard.
 
 ## Components
 

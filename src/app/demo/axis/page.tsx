@@ -62,8 +62,8 @@ export default function AxisDemo() {
   return (
     <div className={`${oswald.variable} min-h-screen bg-[#0A0A0A] pb-20 text-[#EDE8DF] md:pb-0`}>
       <DemoNotice />
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0A0A0A]/95">
-        <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-5 md:px-10">
+      <header className="on-dark sticky top-0 z-40 border-b border-white/10 bg-[#0A0A0A]/95">
+        <div className="mx-auto flex min-h-16 max-w-[1280px] flex-wrap items-center justify-between gap-x-4 px-5 md:px-10">
           <a
             href="#top"
             className="flex items-center gap-3 text-2xl font-bold tracking-[0.18em]"
@@ -74,20 +74,20 @@ export default function AxisDemo() {
           </a>
           <nav
             aria-label="サンプルサイトのナビゲーション"
-            className="hidden items-center gap-8 text-sm md:flex"
+            className="flex w-full flex-wrap items-center gap-x-4 text-sm md:w-auto md:gap-x-8"
           >
-            <a href="#concept" className="hover:text-white">
+            <a href="#concept" className="inline-flex min-h-10 items-center hover:text-white">
               コンセプト
             </a>
-            <a href="#price" className="hover:text-white">
+            <a href="#price" className="inline-flex min-h-10 items-center hover:text-white">
               料金
             </a>
-            <a href="#flow" className="hover:text-white">
+            <a href="#flow" className="inline-flex min-h-10 items-center hover:text-white">
               体験の流れ
             </a>
             <a
               href="#reserve"
-              className="border px-4 py-2 font-bold hover:bg-white/5"
+              className="hidden border px-4 py-2 font-bold hover:bg-white/5 md:inline-flex"
               style={{ borderColor: gold, color: gold }}
             >
               体験予約
@@ -96,7 +96,7 @@ export default function AxisDemo() {
         </div>
       </header>
 
-      <main id="top">
+      <main id="top" className="max-md:scroll-mt-12 [&>section[id]]:max-md:scroll-mt-12">
         <section className="relative isolate flex min-h-[calc(100svh-6.5rem)] items-end overflow-hidden">
           <img
             src="/images/demo/axis-hero.webp"
@@ -110,7 +110,7 @@ export default function AxisDemo() {
           />
           <div
             aria-hidden
-            className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/40 to-transparent"
+            className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/65 to-transparent"
           />
           <div className="mx-auto w-full max-w-[1280px] px-5 pt-24 pb-14 md:px-10 md:pb-20">
             <p className="text-sm tracking-[0.3em]" style={{ ...display, color: gold }}>

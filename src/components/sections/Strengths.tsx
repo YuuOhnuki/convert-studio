@@ -1,15 +1,16 @@
 import { strengths } from "@/content/home";
 import { SectionIndex } from "@/components/ui/SectionIndex";
+import { site } from "@/config/site";
 
 export function Strengths() {
   return (
-    <section aria-labelledby="strengths-title" className="bg-white py-24 md:py-36">
+    <section aria-labelledby="strengths-title" className="bg-white py-16 md:py-36">
       <div className="container-x">
         <SectionIndex
           id="strengths-title"
           name="Approach"
-          title="CONVERT STUDIOが約束すること"
-          lead="成果を数字で約束することはできません。そのかわり、制作の進め方と品質について、はっきりお約束できることがあります。"
+          title="担当者と制作の進め方"
+          lead={`CONVERT STUDIOは${site.operator}が運営しています。ご依頼前に、制作するページ・予約先へのつなぎ方・公開後の費用をご確認いただけます。`}
         />
         <dl className="mt-14 border-b border-rule md:mt-20">
           {strengths.map((s) => (

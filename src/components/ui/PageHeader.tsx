@@ -15,7 +15,7 @@ export function PageHeader({
           <span className="period" />
         </p>
         <div className="col-span-12 md:col-span-9">
-          <h1 className="text-[clamp(2.25rem,5.5vw,4.5rem)] leading-[1.15] font-bold tracking-[-0.03em]">
+          <h1 className="text-[clamp(1.9rem,5.5vw,4.5rem)] leading-[1.15] font-bold tracking-[-0.03em]">
             {title}
           </h1>
           {lead && (

@@ -1,5 +1,24 @@
 # Progress
 
+## 2026-12-08 — Web audit improvements
+
+- Configured Formspree and an email fallback, published the supplied operator details and
+  privacy effective date, and added a submission timeout and retry while retaining input.
+- Fixed the hero at 768px and kept both primary links on one line across the tested widths.
+  Moved samples and pricing earlier, shortened repeated sections, and added mobile demo links.
+- Switched Japanese text to system fonts, removed the Motion runtime, and added responsive
+  work images with versioned URLs. Demo pages keep `noindex` and are crawlable.
+- Production build, lint, typecheck and format check passed. Playwright passed 31 tests with
+  one deliberate skip. Chromium covered eight pages and the 404 at six sizes, plus four
+  breakpoint widths for the hero.
+- axe-core found no automated WCAG A/AA violations across eight pages at 390px and 1440px.
+  Contrast on top of imagery still needs manual confirmation.
+- Local mobile Lighthouse 13.7.0 (three runs): performance 98–99, LCP 0.9s, CLS 0 and
+  TBT 110–160ms. The earlier audit recorded 58–60, LCP 7.5–7.6s and TBT 550–690ms.
+  These are lab results from the static export, taken with simulated mobile throttling.
+- Before production launch, verify the final domain, CDN response headers, Formspree
+  delivery and Reply-To, and test the site with screen readers on real devices.
+
 ## 2026-12-08 — Initial build
 
 Done

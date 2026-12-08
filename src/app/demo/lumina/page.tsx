@@ -81,26 +81,26 @@ export default function LuminaDemo() {
     >
       <DemoNotice tone="light" />
       <header className="sticky top-0 z-40 bg-[#FAF7F2]/95">
-        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-5 md:px-10">
+        <div className="mx-auto flex min-h-16 max-w-[1200px] flex-wrap items-center justify-between gap-x-4 px-5 md:px-10">
           <a href="#top" className="text-[26px] tracking-[0.2em]" style={serif}>
             LUMINA
           </a>
           <nav
             aria-label="サンプルサイトのナビゲーション"
-            className="hidden items-center gap-8 text-sm md:flex"
+            className="flex w-full flex-wrap items-center gap-x-4 text-sm md:w-auto md:gap-x-8"
           >
-            <a href="#first" className="hover:opacity-70">
+            <a href="#first" className="inline-flex min-h-10 items-center hover:opacity-70">
               はじめての方へ
             </a>
-            <a href="#classes" className="hover:opacity-70">
+            <a href="#classes" className="inline-flex min-h-10 items-center hover:opacity-70">
               クラス
             </a>
-            <a href="#price" className="hover:opacity-70">
+            <a href="#price" className="inline-flex min-h-10 items-center hover:opacity-70">
               料金
             </a>
             <a
               href="#reserve"
-              className="rounded-full border px-5 py-2 font-bold"
+              className="hidden rounded-full border px-5 py-2 font-bold md:inline-flex"
               style={{ borderColor: clay, color: clay }}
             >
               体験予約
@@ -109,9 +109,9 @@ export default function LuminaDemo() {
         </div>
       </header>
 
-      <main id="top">
+      <main id="top" className="max-md:scroll-mt-12 [&>section[id]]:max-md:scroll-mt-12">
         <section className="mx-auto grid max-w-[1200px] items-center gap-10 px-5 pt-8 pb-20 md:grid-cols-[1.05fr_1fr] md:gap-16 md:px-10 md:pt-16 md:pb-28">
-          <div className="order-2 md:order-1">
+          <div>
             <p className="text-2xl italic md:text-3xl" style={{ ...serif, color: clay }}>
               Feel lighter, every week.
             </p>
@@ -126,12 +126,12 @@ export default function LuminaDemo() {
               女性専用・少人数制のピラティス＆ストレッチスタジオ。運動が久しぶりの方でも、自分のペースで続けられます。
             </p>
             <div className="mt-9">
-              <Reserve />
+              <Reserve className="hidden md:inline-flex" />
               <p className="mt-3 text-sm opacity-75">体験レッスン 2,000円（税込）・所要60分</p>
               <DemoReserveNote className="mt-1" />
             </div>
           </div>
-          <div className="order-1 md:order-2">
+          <div>
             <img
               src="/images/demo/lumina-studio.webp"
               srcSet="/images/demo/lumina-studio-sm.webp 800w, /images/demo/lumina-studio.webp 1600w"

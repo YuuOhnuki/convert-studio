@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { nav } from "@/config/site";
+import { contactLabel, isFormReady, nav } from "@/config/site";
 import { Logo } from "@/components/ui/Logo";
 
 export function Header() {
@@ -37,6 +37,15 @@ export function Header() {
     if (!open) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const background = [...document.querySelectorAll<HTMLElement>("[data-menu-background]")].filter(
+      (element) => !element.inert,
+    );
+    background.forEach((element) => (element.inert = true));
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const onLayoutChange = () => {
+      if (desktop.matches) setOpen(false);
+    };
+    desktop.addEventListener("change", onLayoutChange);
     const panel = panelRef.current;
     panel?.querySelector<HTMLElement>("a")?.focus();
     const onKey = (e: KeyboardEvent) => {
@@ -62,6 +71,8 @@ export function Header() {
     document.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prev;
+      background.forEach((element) => (element.inert = false));
+      desktop.removeEventListener("change", onLayoutChange);
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
@@ -78,7 +89,7 @@ export function Header() {
         }`}
       >
         <div className="container-x flex h-16 items-center justify-between gap-6">
-          <Link href="/" aria-label="CONVERT STUDIO ホーム" className="-m-2 p-2">
+          <Link href="/" inert={open} aria-label="CONVERT STUDIO ホーム" className="-m-2 p-2">
             <Logo id="header-logo" dark={open} className="h-[18px] w-auto md:h-5" />
           </Link>
 
@@ -100,7 +111,7 @@ export function Header() {
                   aria-current={onContact ? "page" : undefined}
                   className="inline-flex h-10 items-center rounded-[var(--radius-control)] bg-ink px-5 text-[14px] font-bold text-white transition-colors hover:bg-signal"
                 >
-                  お問い合わせ
+                  {isFormReady() ? "お問い合わせ" : "お問い合わせ先"}
                 </Link>
               </li>
             </ul>
@@ -152,9 +163,8 @@ export function Header() {
             onClick={() => setOpen(false)}
             className="mt-8 inline-flex min-h-14 items-center justify-center rounded-[var(--radius-control)] bg-signal text-base font-bold"
           >
-            無料で相談する
+            {contactLabel}
           </Link>
-          <p className="mt-4 text-sm text-mist">ご相談は無料です。</p>
         </nav>
       </div>
 
@@ -171,7 +181,7 @@ export function Header() {
             href="/contact/"
             className="flex min-h-12 items-center justify-center rounded-[var(--radius-control)] bg-signal text-[15px] font-bold text-white"
           >
-            無料で相談する
+            {contactLabel}
           </Link>
         </div>
       )}

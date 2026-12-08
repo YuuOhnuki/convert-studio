@@ -2,12 +2,13 @@ import { Check } from "lucide-react";
 import { plans, pricingNotes } from "@/content/home";
 import { SectionIndex } from "@/components/ui/SectionIndex";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { isFormReady } from "@/config/site";
 
 const yen = (n: number) => n.toLocaleString("ja-JP");
 
 export function Pricing() {
   return (
-    <section id="pricing" aria-labelledby="pricing-title" className="py-24 md:py-36">
+    <section id="pricing" aria-labelledby="pricing-title" className="py-16 md:py-36">
       <div className="container-x">
         <SectionIndex
           id="pricing-title"
@@ -57,11 +58,11 @@ export function Pricing() {
                   ))}
                 </ul>
                 <ButtonLink
-                  href={`/contact/?plan=${p.name.toLowerCase()}`}
+                  href={`/contact/?plan=${p.id}`}
                   variant={dark ? "primary" : "secondary"}
                   className="mt-9 w-full"
                 >
-                  {p.name}で相談する
+                  {isFormReady() ? `${p.name}で相談する` : "お問い合わせ先を見る"}
                 </ButtonLink>
               </li>
             );

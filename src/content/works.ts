@@ -8,8 +8,6 @@ export type Work = {
   type: string;
   decisions: { title: string; body: string }[];
   demoHref: string;
-  thumb: string;
-  thumbMobile: string;
 };
 
 export const SAMPLE_LABEL = "架空店舗の制作サンプル（自主制作・コンセプトデザイン）";
@@ -28,7 +26,7 @@ export const works: Work[] = [
       { name: "Gold", hex: "#C8A15A" },
       { name: "Bone", hex: "#EDE8DF" },
     ],
-    type: "Oswald（欧文見出し）／ Zen Kaku Gothic New（和文）",
+    type: "Oswald（欧文見出し）／ 端末標準のゴシック体（和文）",
     decisions: [
       {
         title: "写真を主役にした大胆な構図",
@@ -44,8 +42,6 @@ export const works: Work[] = [
       },
     ],
     demoHref: "/demo/axis/",
-    thumb: "/images/works/axis.webp",
-    thumbMobile: "/images/works/axis-mobile.webp",
   },
   {
     slug: "lumina",
@@ -60,7 +56,7 @@ export const works: Work[] = [
       { name: "Clay", hex: "#8A6A52" },
       { name: "Ink", hex: "#3B332D" },
     ],
-    type: "Cormorant Garamond（欧文見出し）／ Zen Kaku Gothic New（和文）",
+    type: "Cormorant Garamond（欧文見出し）／ 端末標準のゴシック体（和文）",
     decisions: [
       {
         title: "初心者の不安から逆算した構成",
@@ -76,8 +72,6 @@ export const works: Work[] = [
       },
     ],
     demoHref: "/demo/lumina/",
-    thumb: "/images/works/lumina.webp",
-    thumbMobile: "/images/works/lumina-mobile.webp",
   },
 ];
 

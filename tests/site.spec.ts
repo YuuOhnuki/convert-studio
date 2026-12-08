@@ -1,5 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 
+const formEndpoint = /^https:\/\/formspree\.io\/f\//;
+
+test.beforeEach(async ({ page }) => {
+  await page.route(formEndpoint, (route) => route.abort());
+});
+
 const pages = [
   "/",
   "/works/",
@@ -51,37 +57,75 @@ test("primary CTA leads to the contact page", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("お問い合わせ・無料相談");
 });
 
-test("pricing CTA preselects the plan on the contact form", async ({ page }) => {
-  await page.goto("/contact/?plan=standard");
-  await expect(page.locator("#plan")).toHaveValue("STANDARD");
+test("all pricing links preselect their plan and open optional fields", async ({ page }) => {
+  for (const plan of ["LIGHT", "STANDARD", "PREMIUM"]) {
+    await page.goto("/#pricing");
+    await page.getByRole("link", { name: `${plan}で相談する` }).click();
+    await expect(page.locator("#plan")).toHaveValue(plan);
+    await expect(page.locator("#plan")).toBeVisible();
+  }
 });
 
-test("contact form validates required fields and stays disabled without an endpoint", async ({
+test("contact form validates locally and preserves input on failure before retrying", async ({
   page,
 }) => {
+  const requests: unknown[] = [];
+  await page.route(formEndpoint, async (route) => {
+    requests.push(route.request().postDataJSON());
+    await route.fulfill({
+      status: requests.length === 1 ? 503 : 200,
+      json: { ok: requests.length > 1 },
+    });
+  });
+
   await page.goto("/contact/");
-  await expect(page.getByText("受付準備中です")).toBeVisible();
-  const submit = page.getByRole("button", { name: "受付準備中" });
-  await expect(submit).toBeDisabled();
-  // Force-enable the button to verify validation runs and that nothing is sent.
-  const requests: string[] = [];
-  page.on("request", (r) => r.method() === "POST" && requests.push(r.url()));
-  await submit.evaluate((b) => b.removeAttribute("disabled"));
+  const submit = page.getByRole("button", { name: "この内容で相談する" });
+  await expect(page.locator("#plan")).toBeHidden();
   await page.locator("#email").fill("not-an-email");
   await submit.click();
   await expect(page.locator("#name-error")).toHaveText("お名前を入力してください。");
   await expect(page.locator("#email-error")).toContainText("形式");
   await expect(page.locator("#name")).toBeFocused();
-  await expect(page.locator("#email")).toHaveAttribute("aria-invalid", "true");
   await expect(page.locator("#consent-error")).toBeVisible();
-  // Valid input with no endpoint configured must not send anything or claim success.
+  expect(requests).toEqual([]);
+
   await page.locator("#name").fill("テスト");
   await page.locator("#email").fill("test@example.com");
   await page.locator("#message").fill("サイトのリニューアルを相談したいです。");
   await page.locator("#consent").check();
   await submit.click();
-  await expect(page.getByText("お問い合わせを送信しました")).toHaveCount(0);
-  expect(requests).toEqual([]);
+  await expect(page.getByRole("main").getByRole("alert")).toBeFocused();
+  await expect(page.locator("#email")).toHaveValue("test@example.com");
+  await submit.click();
+  await expect(page.getByRole("status")).toBeFocused();
+  expect(requests).toHaveLength(2);
+  expect(requests[1]).toMatchObject({ email: "test@example.com" });
+});
+
+test("contact form times out, keeps the message and restores the submit button", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const timeout = AbortSignal.timeout.bind(AbortSignal);
+    AbortSignal.timeout = () => timeout(50);
+  });
+  await page.route(formEndpoint, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    await route.abort().catch(() => {});
+  });
+  await page.goto("/contact/");
+  await page.locator("#name").fill("テスト");
+  await page.locator("#email").fill("test@example.com");
+  const message = page.locator("#message");
+  await message.fill("入力内容は待機期限の後も保持されます。");
+  await page.locator("#consent").check();
+  const submit = page.getByRole("button", { name: "この内容で相談する" });
+  await submit.click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "時間内に送信結果を確認できませんでした",
+  );
+  await expect(submit).toBeEnabled();
+  await expect(message).toHaveValue("入力内容は待機期限の後も保持されます。");
 });
 
 test("FAQ items open with the keyboard", async ({ page }) => {
@@ -107,8 +151,10 @@ test.describe("mobile navigation", () => {
     await toggle.click();
     const menu = page.locator("#mobile-menu");
     await expect(menu).toBeVisible();
+    await expect(page.locator("#main")).toHaveAttribute("inert", "");
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();
+    await expect(page.locator("#main")).not.toHaveAttribute("inert", "");
     await page.getByRole("button", { name: "メニューを開く" }).click();
     await menu.getByRole("link", { name: "料金" }).click();
     await expect(menu).toBeHidden();

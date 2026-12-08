@@ -8,13 +8,13 @@ Cloudflare Pages.
 
 ## Status
 
-**Pre-launch.** The contact form is disabled until a form endpoint is configured, and the
-privacy policy is a draft. See [Before launch](#before-launch).
+**Pre-launch.** The form uses the configured Formspree endpoint, with email as a fallback.
+Verify receipt before promoting a build. See [Before launch](#before-launch).
 
 ## Stack
 
 Next.js 16 (App Router, static export) · React 19 · TypeScript (strict) · Tailwind CSS 4 ·
-Motion (LazyMotion) · Lucide React · ESLint · Prettier · Playwright · GitHub Actions
+Lucide React · ESLint · Prettier · Playwright · GitHub Actions
 
 ## Commands
 
@@ -40,8 +40,6 @@ Motion (LazyMotion) · Lucide React · ESLint · Prettier · Playwright · GitHu
 | Privacy policy                                                | `src/app/(site)/privacy/page.tsx`                              |
 | Design tokens                                                 | `src/app/globals.css` (`@theme`) — see `docs/DESIGN_SYSTEM.md` |
 
-Unknown business facts are `null` in `site.ts`; the UI shows 「準備中」 instead of inventing data.
-
 ## Environment variables
 
 Copy `.env.example` to `.env.local` for local work; set the same values in Cloudflare.
@@ -49,7 +47,7 @@ Copy `.env.example` to `.env.local` for local work; set the same values in Cloud
 | Variable                    | Purpose                                                                                        |
 | --------------------------- | ---------------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_SITE_URL`      | Production origin for canonical URLs, sitemap, OG (default `https://convert-studio.pages.dev`) |
-| `NEXT_PUBLIC_FORM_ENDPOINT` | HTTPS endpoint that accepts JSON POST (e.g. a Formspree form URL). Empty = form disabled       |
+| `NEXT_PUBLIC_FORM_ENDPOINT` | Optional public Formspree URL override. Explicitly empty = email-only build                    |
 
 The form endpoint is public by nature (it is called from the browser). Never put API secrets in
 `NEXT_PUBLIC_*` variables.
@@ -80,10 +78,11 @@ GitHub Pages is not used because its terms restrict commercial sites.
 
 ## Before launch
 
-1. Set up a form service (e.g. Formspree), set `NEXT_PUBLIC_FORM_ENDPOINT`, and **send a real test
-   inquiry** and confirm it arrives. Local tests only verify validation and the disabled state.
-2. Fill `operator` and (optionally) `email` in `src/config/site.ts`.
-3. Review the privacy policy draft (set 制定日; add analytics/form-service names if used).
+1. Send one test inquiry from the release environment. Confirm it appears in Formspree,
+   arrives in the operator's inbox, and uses the visitor's email as Reply-To. E2E intercepts
+   requests to exercise validation, success, retry and timeout without sending live mail.
+2. Verify the Formspree notification recipient, spam controls and retention settings.
+3. Review that the privacy policy and listed contact details match actual operation.
 4. Confirm the listed prices match your tax treatment (displayed as total amount payable).
 5. Set `NEXT_PUBLIC_SITE_URL` to the final domain and redeploy.
 6. Re-confirm photo licenses listed in `docs/ASSETS.md`.

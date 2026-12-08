@@ -11,18 +11,6 @@ export const problems = [
     title: "Instagramから、予約につながらない。",
     body: "投稿は見られているのに、プロフィールのリンク先で迷わせてしまっている。",
   },
-  {
-    title: "サービスの良さが、伝わりきらない。",
-    body: "強みはあるのに、写真と文章の並べ方で魅力が埋もれている。",
-  },
-  {
-    title: "制作会社に頼むと、費用が大きい。",
-    body: "必要なのは1ページなのに、見積もりが想定を大きく超えてしまう。",
-  },
-  {
-    title: "自分で作る時間が、取れない。",
-    body: "本業で手一杯。サイト作りは後回しのまま、季節が過ぎていく。",
-  },
 ] as const;
 
 export const services = [
@@ -55,37 +43,23 @@ export const services = [
 export const strengths = [
   {
     key: "Design",
-    title: "ブランドの魅力を引き出すデザイン",
-    body: "テンプレートは使いません。業種や客層、お店の空気感から、そのビジネスのためのデザインを起こします。",
+    title: "初稿で見出しと情報の順番を確認",
+    body: "お客様が最初に知りたいことを整理し、見出し・写真・料金を並べた初稿をご確認いただきます。",
   },
   {
     key: "Conversion",
-    title: "予約・問い合わせを意識した導線",
-    body: "どこで読み、どこで迷い、どこで決めるか。ページの順番とボタンの配置を、行動の流れから組み立てます。",
+    title: "スマートフォンで予約先まで確認",
+    body: "LINEや既存の予約ページを使う場合は、スマートフォンからリンクを押し、意図した画面に着くところまで確認します。",
   },
   {
-    key: "Speed",
-    title: "最短72時間で初稿",
-    body: "素材と要件が揃ってから最短72時間で初稿をお見せします。完成形を早く見ながら判断できます。",
-  },
-  {
-    key: "Performance",
-    title: "快適な表示速度",
-    body: "画像の最適化と軽い構成で、通信環境が良くない場所でもすぐに表示されるサイトにします。",
-  },
-  {
-    key: "Responsive",
-    title: "あらゆるデバイスに対応",
-    body: "スマートフォン、タブレット、PC。画面ごとにレイアウトを調整し、縮小しただけの表示にはしません。",
-  },
-  {
-    key: "Transparency",
-    title: "分かりやすい料金と制作範囲",
-    body: "何が含まれ、何が別料金か。着手前に書面で明確にしてから制作を始めます。",
+    key: "Handover",
+    title: "納品範囲と別途費用を見積もりに記載",
+    body: "制作ページ数、修正回数、外部サービスやドメインの費用を着手前に書面でお伝えします。",
   },
 ] as const;
 
 export type Plan = {
+  id: "light" | "standard" | "premium";
   name: string;
   price: number;
   summary: string;
@@ -95,6 +69,7 @@ export type Plan = {
 
 export const plans: Plan[] = [
   {
+    id: "light",
     name: "LIGHT",
     price: 49800,
     summary: "まずは1ページで、予約の入口をつくりたい方に。",
@@ -108,6 +83,7 @@ export const plans: Plan[] = [
     ],
   },
   {
+    id: "standard",
     name: "STANDARD",
     price: 99800,
     summary: "文章づくりから予約連携まで、まとめて任せたい方に。",
@@ -123,6 +99,7 @@ export const plans: Plan[] = [
     ],
   },
   {
+    id: "premium",
     name: "PREMIUM",
     price: 149800,
     summary: "複数ページで、競合との違いまで伝えたい方に。",

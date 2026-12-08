@@ -2,24 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { isFormReady, site } from "@/config/site";
+import { site } from "@/config/site";
+import { plans, services } from "@/content/home";
 
 type Errors = Partial<Record<"name" | "email" | "message" | "consent" | "url", string>>;
-type Status = "idle" | "sending" | "sent" | "failed";
+type Status = "idle" | "sending" | "sent" | "failed" | "timeout";
 
-const services = [
-  "ランディングページ制作",
-  "企業・店舗Webサイト制作",
-  "Webサイトリニューアル",
-  "予約・問い合わせ導線の改善",
-  "まだ決まっていない",
-];
-const plans: Record<string, string> = { light: "LIGHT", standard: "STANDARD", premium: "PREMIUM" };
 const budgets = [
-  "5万円前後（LIGHT）",
-  "10万円前後（STANDARD）",
-  "15万円前後（PREMIUM）",
-  "15万円以上",
+  ...plans.map((plan) => `${plan.price.toLocaleString("ja-JP")}円前後（${plan.name}）`),
+  "プランの範囲を超える予算",
   "まだ決まっていない",
 ];
 
@@ -33,7 +24,20 @@ function validate(data: FormData): Errors {
   else if (!EMAIL_RE.test(email))
     e.email = "メールアドレスの形式を確認してください（例：name@example.com）。";
   const url = String(data.get("url") ?? "").trim();
-  if (url && !/^https?:\/\/\S+\.\S+/.test(url)) e.url = "URLは https:// から入力してください。";
+  if (url) {
+    try {
+      const parsed = new URL(url);
+      if (
+        !["http:", "https:"].includes(parsed.protocol) ||
+        !parsed.hostname.includes(".") ||
+        parsed.username ||
+        parsed.password
+      )
+        throw new Error();
+    } catch {
+      e.url = "http:// または https:// で始まるWebサイトのURLを入力してください。";
+    }
+  }
   if (String(data.get("message") ?? "").trim().length < 10)
     e.message = "ご相談内容を10文字以上で入力してください。";
   if (!data.get("consent")) e.consent = "プライバシーポリシーへの同意が必要です。";
@@ -72,48 +76,63 @@ function ErrorText({ id, msg }: { id: string; msg?: string }) {
 }
 
 export function ContactForm() {
-  const ready = isFormReady();
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<Status>("idle");
   const formRef = useRef<HTMLFormElement>(null);
+  const optionalRef = useRef<HTMLDetailsElement>(null);
   const statusRef = useRef<HTMLDivElement>(null);
+  const sending = useRef(false);
 
   // Prefill plan/service from ?plan= (links from the pricing section).
   useEffect(() => {
-    const plan = new URLSearchParams(window.location.search).get("plan");
-    const form = formRef.current;
-    if (plan && plans[plan] && form) {
-      (form.elements.namedItem("plan") as HTMLSelectElement).value = plans[plan];
+    const id = new URLSearchParams(window.location.search).get("plan");
+    const plan = plans.find((item) => item.id === id);
+    const select = formRef.current?.elements.namedItem("plan");
+    if (plan && select instanceof HTMLSelectElement && optionalRef.current) {
+      select.value = plan.name;
+      optionalRef.current.open = true;
     }
   }, []);
 
+  useEffect(() => {
+    if (status === "sent" || status === "failed" || status === "timeout") {
+      statusRef.current?.focus();
+    }
+  }, [status]);
+
   async function onSubmit(ev: React.FormEvent<HTMLFormElement>) {
     ev.preventDefault();
+    if (sending.current) return;
     const form = ev.currentTarget;
     const data = new FormData(form);
     const errs = validate(data);
     setErrors(errs);
     const first = Object.keys(errs)[0];
     if (first) {
+      if (first === "url" && optionalRef.current) optionalRef.current.open = true;
       (form.elements.namedItem(first) as HTMLElement | null)?.focus();
       return;
     }
-    if (!ready || data.get("_gotcha")) return;
+    if (data.get("_gotcha")) return;
 
+    sending.current = true;
+    const signal = AbortSignal.timeout(12_000);
     setStatus("sending");
     try {
       const res = await fetch(site.formEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(Object.fromEntries(data.entries())),
+        signal,
       });
       if (!res.ok) throw new Error(String(res.status));
       setStatus("sent");
       form.reset();
     } catch {
-      setStatus("failed");
+      setStatus(signal.aborted ? "timeout" : "failed");
+    } finally {
+      sending.current = false;
     }
-    requestAnimationFrame(() => statusRef.current?.focus());
   }
 
   // Re-validate a field as it changes so its error clears while typing (no layout shift on blur).
@@ -152,43 +171,25 @@ export function ContactForm() {
   return (
     <form
       ref={formRef}
+      method="post"
       noValidate
       onSubmit={onSubmit}
       onChange={onChange}
-      aria-describedby={ready ? undefined : "form-unavailable"}
       className="space-y-8"
     >
-      {!ready && (
-        <div
-          id="form-unavailable"
-          role="note"
-          className="rounded-[var(--radius-panel)] border border-signal/30 bg-signal/5 p-5 text-[15px] leading-[1.9]"
-        >
-          <p className="font-bold">現在、お問い合わせフォームは受付準備中です。</p>
-          <p className="mt-1 text-ink/75">
-            {site.email ? (
-              <>
-                お急ぎの方は{" "}
-                <a className="font-bold underline" href={`mailto:${site.email}`}>
-                  {site.email}
-                </a>{" "}
-                までご連絡ください。
-              </>
-            ) : (
-              "受付開始までしばらくお待ちください。入力内容は送信されません。"
-            )}
-          </p>
-        </div>
-      )}
-
-      {status === "failed" && (
+      {(status === "failed" || status === "timeout") && (
         <div
           ref={statusRef}
           tabIndex={-1}
           role="alert"
           className="rounded-[var(--radius-panel)] border border-red-300 bg-red-50 p-5 text-[15px] text-red-800 outline-none"
         >
-          送信できませんでした。通信環境をご確認のうえ、もう一度お試しください。
+          {status === "timeout"
+            ? "時間内に送信結果を確認できませんでした。必要に応じて再試行するか、メールでご連絡ください。"
+            : "送信できませんでした。もう一度お試しいただくか、メールでご連絡ください。"}{" "}
+          <a href={`mailto:${site.email}`} className="break-all font-bold underline">
+            {site.email}
+          </a>
         </div>
       )}
 
@@ -218,19 +219,6 @@ export function ContactForm() {
           <ErrorText id="name-error" msg={errors.name} />
         </div>
         <div>
-          <Label htmlFor="company">企業名・店舗名</Label>
-          <input
-            id="company"
-            name="company"
-            type="text"
-            autoComplete="organization"
-            className={field}
-          />
-        </div>
-      </div>
-
-      <div className="grid gap-8 md:grid-cols-2">
-        <div>
           <Label htmlFor="email" required>
             メールアドレス
           </Label>
@@ -247,65 +235,6 @@ export function ContactForm() {
             className={field}
           />
           <ErrorText id="email-error" msg={errors.email} />
-        </div>
-        <div>
-          <Label htmlFor="url">現在のWebサイトURL</Label>
-          <input
-            id="url"
-            name="url"
-            type="url"
-            inputMode="url"
-            autoComplete="url"
-            placeholder="https://"
-            aria-invalid={!!errors.url}
-            aria-describedby={errors.url ? "url-error" : undefined}
-            className={field}
-          />
-          <ErrorText id="url-error" msg={errors.url} />
-        </div>
-      </div>
-
-      <div className="grid gap-8 md:grid-cols-2">
-        <div>
-          <Label htmlFor="service">希望するサービス</Label>
-          <select id="service" name="service" className={field} defaultValue="">
-            <option value="">選択してください</option>
-            {services.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <Label htmlFor="plan">検討中のプラン</Label>
-          <select id="plan" name="plan" className={field} defaultValue="">
-            <option value="">選択してください</option>
-            {Object.values(plans).map((p) => (
-              <option key={p}>{p}</option>
-            ))}
-            <option>相談して決めたい</option>
-          </select>
-        </div>
-      </div>
-
-      <div className="grid gap-8 md:grid-cols-2">
-        <div>
-          <Label htmlFor="budget">希望予算</Label>
-          <select id="budget" name="budget" className={field} defaultValue="">
-            <option value="">選択してください</option>
-            {budgets.map((b) => (
-              <option key={b}>{b}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <Label htmlFor="deadline">希望納期</Label>
-          <input
-            id="deadline"
-            name="deadline"
-            type="text"
-            placeholder="例：3月中旬までに公開したい"
-            className={field}
-          />
         </div>
       </div>
 
@@ -325,6 +254,78 @@ export function ContactForm() {
         />
         <ErrorText id="message-error" msg={errors.message} />
       </div>
+
+      <details ref={optionalRef} className="rounded-[var(--radius-panel)] border border-rule px-5">
+        <summary className="min-h-11 cursor-pointer py-3 font-bold">
+          企業名・予算などを追加（任意）
+        </summary>
+        <div className="grid gap-8 border-t border-rule py-6 md:grid-cols-2">
+          <div>
+            <Label htmlFor="company">企業名・店舗名</Label>
+            <input
+              id="company"
+              name="company"
+              type="text"
+              autoComplete="organization"
+              className={field}
+            />
+          </div>
+          <div>
+            <Label htmlFor="url">現在のWebサイトURL</Label>
+            <input
+              id="url"
+              name="url"
+              type="url"
+              inputMode="url"
+              autoComplete="url"
+              placeholder="https://"
+              aria-invalid={!!errors.url}
+              aria-describedby={errors.url ? "url-error" : undefined}
+              className={field}
+            />
+            <ErrorText id="url-error" msg={errors.url} />
+          </div>
+          <div>
+            <Label htmlFor="service">希望するサービス</Label>
+            <select id="service" name="service" className={field} defaultValue="">
+              <option value="">選択してください</option>
+              {services.map(({ title }) => (
+                <option key={title}>{title}</option>
+              ))}
+              <option>まだ決まっていない</option>
+            </select>
+          </div>
+          <div>
+            <Label htmlFor="plan">検討中のプラン</Label>
+            <select id="plan" name="plan" className={field} defaultValue="">
+              <option value="">選択してください</option>
+              {plans.map((plan) => (
+                <option key={plan.id}>{plan.name}</option>
+              ))}
+              <option>相談して決めたい</option>
+            </select>
+          </div>
+          <div>
+            <Label htmlFor="budget">希望予算</Label>
+            <select id="budget" name="budget" className={field} defaultValue="">
+              <option value="">選択してください</option>
+              {budgets.map((b) => (
+                <option key={b}>{b}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <Label htmlFor="deadline">希望納期</Label>
+            <input
+              id="deadline"
+              name="deadline"
+              type="text"
+              placeholder="例：3月中旬までに公開したい"
+              className={field}
+            />
+          </div>
+        </div>
+      </details>
 
       <div>
         <div className="flex items-start gap-3">
@@ -354,10 +355,10 @@ export function ContactForm() {
       <div className="border-t border-rule pt-8">
         <button
           type="submit"
-          disabled={!ready || status === "sending"}
+          disabled={status === "sending"}
           className="inline-flex min-h-14 w-full items-center justify-center rounded-[var(--radius-control)] bg-signal px-10 text-base font-bold text-white transition-colors hover:bg-signal-dark disabled:cursor-not-allowed disabled:bg-slate/40 sm:w-auto"
         >
-          {status === "sending" ? "送信しています…" : ready ? "この内容で相談する" : "受付準備中"}
+          {status === "sending" ? "送信しています…" : "この内容で相談する"}
         </button>
         <p className="mt-4 text-[13px] text-slate">
           ご相談は無料です。営業目的のご連絡はご遠慮ください。

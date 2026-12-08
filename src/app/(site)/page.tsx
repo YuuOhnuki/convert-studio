@@ -34,11 +34,11 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
       <Hero />
+      <WorksShowcase />
+      <Pricing />
       <Problems />
       <Services />
-      <WorksShowcase />
       <Strengths />
-      <Pricing />
       <Process />
       <Faq />
       <FinalCta />

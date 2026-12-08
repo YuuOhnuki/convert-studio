@@ -8,7 +8,6 @@ export function DemoNotice({ tone = "dark" }: { tone?: "dark" | "light" }) {
       className={`relative z-50 px-4 py-2.5 text-center text-[12px] leading-relaxed ${
         tone === "dark" ? "bg-[#1f2a3a] text-white" : "bg-[#101722] text-white"
       }`}
-      style={{ fontFamily: "var(--font-zen), sans-serif", letterSpacing: "0.02em" }}
     >
       このページは CONVERT STUDIO が制作した<strong>架空店舗の制作サンプル</strong>
       です。実在の店舗ではなく、予約ボタンから実際の予約はできません。

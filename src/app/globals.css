@@ -13,9 +13,8 @@
   --color-rule: #e2e8f0;
   --color-rule-dark: #223044;
 
-  --font-sans:
-    var(--font-zen), "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
-  --font-display: var(--font-grotesk), var(--font-zen), sans-serif;
+  --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+  --font-display: var(--font-grotesk), var(--font-sans);
 
   --radius-panel: 4px;
   --radius-control: 6px;
@@ -40,7 +39,6 @@
     letter-spacing: 0.02em;
     font-feature-settings: "palt" 0;
     -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
   }
   h1,
   h2,
@@ -138,10 +136,7 @@
 .hero-period {
   animation: hero-dot 0.5s 0.75s var(--ease-out-quart) both;
 }
-.hero-fade {
-  animation: hero-fade 0.8s 0.45s var(--ease-out-quart) both;
-}
-/* Main mockup is the LCP element: paint immediately, only transform (no clip/opacity). */
+/* Paint the main mockup immediately; animate only its transform. */
 .hero-settle {
   animation: hero-settle 1.2s var(--ease-out-quart) both;
 }
@@ -161,12 +156,6 @@
 @keyframes hero-dot {
   from {
     transform: scale(0);
-  }
-}
-@keyframes hero-fade {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
   }
 }
 @keyframes hero-wipe {

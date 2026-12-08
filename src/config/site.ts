@@ -12,12 +12,11 @@ export const site = {
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://convert-studio.pages.dev").replace(/\/$/, ""),
   locale: "ja_JP",
 
-  /** Operator shown in the privacy policy. Set before launch. */
-  operator: null as string | null,
-  /** Public contact email. Set before launch; never commit a private address you don't want public. */
-  email: null as string | null,
-  /** Form service endpoint (POST JSON). Empty = form disabled. */
-  formEndpoint: process.env.NEXT_PUBLIC_FORM_ENDPOINT || "",
+  operator: "大貫優",
+  email: "its.yuu.ohnuki@gmail.com",
+  privacyEffectiveDate: "2026-12-08",
+  /** Public Formspree endpoint. An explicit empty build variable disables the form. */
+  formEndpoint: process.env.NEXT_PUBLIC_FORM_ENDPOINT ?? "https://formspree.io/f/xdezkkdv",
   /** Social accounts. Only list accounts that actually exist. */
   social: [] as { label: string; href: string }[],
 } as const;
@@ -30,4 +29,6 @@ export const nav = [
   { label: "FAQ", href: "/#faq" },
 ] as const;
 
-export const isFormReady = () => site.formEndpoint.startsWith("https://");
+export const isFormReady = () =>
+  /^https:\/\/formspree\.io\/f\/[a-z\d]+\/?$/i.test(site.formEndpoint);
+export const contactLabel = isFormReady() ? "無料で相談する" : "お問い合わせ先を見る";

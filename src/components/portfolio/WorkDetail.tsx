@@ -6,7 +6,7 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { SampleBadge } from "@/components/ui/SampleBadge";
 import { FinalCta } from "@/components/sections/FinalCta";
 
-/* eslint-disable @next/next/no-img-element -- static export, images are pre-optimized WebP */
+import { WorkImage } from "./WorkImage";
 
 export function WorkDetail({ work }: { work: Work }) {
   const other = works.find((w) => w.slug !== work.slug)!;
@@ -43,22 +43,20 @@ export function WorkDetail({ work }: { work: Work }) {
         <div className="container-x mt-12 md:mt-16">
           <div className="grid-12 items-end gap-y-6">
             <div className="col-span-12 overflow-hidden rounded-[var(--radius-panel)] shadow-[var(--shadow-depth)] md:col-span-9">
-              <img
-                src={work.thumb}
+              <WorkImage
+                image={work.slug}
                 alt={`${work.name} のPC表示`}
-                width={1440}
-                height={900}
-                className="block aspect-[16/10] w-full object-cover object-top"
+                sizes="(min-width: 1360px) 960px, (min-width: 768px) 70vw, calc(100vw - 40px)"
+                priority
+                className="aspect-[16/10]"
               />
             </div>
             <div className="col-span-6 col-start-4 overflow-hidden rounded-[18px] border-[5px] border-ink bg-ink shadow-[var(--shadow-depth)] sm:col-span-4 sm:col-start-5 md:col-span-3 md:col-start-auto">
-              <img
-                src={work.thumbMobile}
+              <WorkImage
+                image={`${work.slug}-mobile`}
                 alt={`${work.name} のスマートフォン表示`}
-                width={390}
-                height={780}
-                loading="lazy"
-                className="block aspect-[1/2] w-full rounded-[13px] object-cover object-top"
+                sizes="(min-width: 1360px) 292px, (min-width: 768px) 22vw, (min-width: 640px) 30vw, 42vw"
+                className="aspect-[1/2] rounded-[13px]"
               />
             </div>
           </div>
