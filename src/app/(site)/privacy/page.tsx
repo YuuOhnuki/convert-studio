@@ -33,7 +33,7 @@ const sections = [
   {
     h: "外部サービスの利用",
     p: [
-      "お問い合わせの受付には外部のフォーム送信サービスを利用する場合があります。入力内容は当該サービスを経由して当方に送信され、当該サービスの規約およびプライバシーポリシーに従って取り扱われます。",
+      "お問い合わせの受付には、外部のフォーム送信サービス「Formspree」を利用しています。入力内容は当該サービスを経由して当方に送信され、当該サービスの規約およびプライバシーポリシーに従って取り扱われます。",
       "当サイトはアクセス解析ツールを導入する場合があります。導入した場合は、このページで使用するツールと取得する情報を明示します。",
     ],
   },
@@ -89,11 +89,11 @@ export default function PrivacyPage() {
                   <dt className="text-slate">運営者</dt>
                   <dd>{site.operator ?? "準備中"}</dd>
                   <dt className="text-slate">連絡先</dt>
-                  <dd>{site.email ?? "お問い合わせフォームより受付（準備中）"}</dd>
+                  <dd>{site.email ?? "お問い合わせフォームより受付"}</dd>
                 </dl>
               </li>
             </ol>
-            <p className="mt-16 text-sm text-slate">制定日：準備中</p>
+            <p className="mt-16 text-sm text-slate">制定日：2026年12月23日</p>
           </div>
         </div>
       </div>

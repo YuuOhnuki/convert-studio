@@ -56,17 +56,20 @@ test("pricing CTA preselects the plan on the contact form", async ({ page }) => 
   await expect(page.locator("#plan")).toHaveValue("STANDARD");
 });
 
-test("contact form validates required fields and stays disabled without an endpoint", async ({
-  page,
-}) => {
+test("contact form validates, then sends once to the form service (mocked)", async ({ page }) => {
+  // Never reach the real inbox from tests.
+  const bodies: Record<string, string>[] = [];
+  await page.route("https://formspree.io/**", async (route) => {
+    if (route.request().method() === "POST") bodies.push(route.request().postDataJSON());
+    await route.fulfill({
+      status: 200,
+      headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" },
+      json: { ok: true },
+    });
+  });
   await page.goto("/contact/");
-  await expect(page.getByText("受付準備中です")).toBeVisible();
-  const submit = page.getByRole("button", { name: "受付準備中" });
-  await expect(submit).toBeDisabled();
-  // Force-enable the button to verify validation runs and that nothing is sent.
-  const requests: string[] = [];
-  page.on("request", (r) => r.method() === "POST" && requests.push(r.url()));
-  await submit.evaluate((b) => b.removeAttribute("disabled"));
+  await expect(page.getByText("受付準備中")).toHaveCount(0);
+  const submit = page.getByRole("button", { name: "この内容で相談する" });
   await page.locator("#email").fill("not-an-email");
   await submit.click();
   await expect(page.locator("#name-error")).toHaveText("お名前を入力してください。");
@@ -74,14 +77,16 @@ test("contact form validates required fields and stays disabled without an endpo
   await expect(page.locator("#name")).toBeFocused();
   await expect(page.locator("#email")).toHaveAttribute("aria-invalid", "true");
   await expect(page.locator("#consent-error")).toBeVisible();
-  // Valid input with no endpoint configured must not send anything or claim success.
+  expect(bodies).toEqual([]);
+
   await page.locator("#name").fill("テスト");
   await page.locator("#email").fill("test@example.com");
   await page.locator("#message").fill("サイトのリニューアルを相談したいです。");
   await page.locator("#consent").check();
   await submit.click();
-  await expect(page.getByText("お問い合わせを送信しました")).toHaveCount(0);
-  expect(requests).toEqual([]);
+  await expect(page.getByText("お問い合わせを送信しました")).toBeVisible();
+  expect(bodies).toHaveLength(1);
+  expect(bodies[0]).toMatchObject({ name: "テスト", email: "test@example.com" });
 });
 
 test("FAQ items open with the keyboard", async ({ page }) => {

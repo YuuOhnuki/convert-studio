@@ -27,3 +27,10 @@ Open
 - Form service + real delivery test; operator info; privacy policy review; final domain
 - Home mobile TBT: main cost is hydration + ~180KB CSS (Zen Kaku Gothic unicode-range @font-face rules).
   Option: subset the Japanese font or self-host fewer ranges.
+
+## 2026-12-23 — Business info filled in
+
+- Operator shown as CONVERT STUDIO; no social accounts; prices and production terms confirmed by the owner
+- Contact form enabled via Formspree; production URL set to the workers.dev address
+- Privacy policy names Formspree, dated 2026-12-23
+- Open: real inquiry delivery test on the live site

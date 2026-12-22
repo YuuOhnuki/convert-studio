@@ -8,8 +8,8 @@ Cloudflare Pages.
 
 ## Status
 
-**Pre-launch.** The contact form is disabled until a form endpoint is configured, and the
-privacy policy is a draft. See [Before launch](#before-launch).
+The contact form posts to Formspree. A real delivery test is still open, and the privacy policy has
+not been professionally reviewed. See [Before launch](#before-launch).
 
 ## Stack
 
@@ -46,10 +46,10 @@ Unknown business facts are `null` in `site.ts`; the UI shows 「準備中」 ins
 
 Copy `.env.example` to `.env.local` for local work; set the same values in Cloudflare.
 
-| Variable                    | Purpose                                                                                        |
-| --------------------------- | ---------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`      | Production origin for canonical URLs, sitemap, OG (default `https://convert-studio.pages.dev`) |
-| `NEXT_PUBLIC_FORM_ENDPOINT` | HTTPS endpoint that accepts JSON POST (e.g. a Formspree form URL). Empty = form disabled       |
+| Variable                    | Purpose                                                                      |
+| --------------------------- | ---------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`      | Production origin for canonical URLs, sitemap, OG (default in `site.ts`)     |
+| `NEXT_PUBLIC_FORM_ENDPOINT` | HTTPS endpoint that accepts JSON POST (default: Formspree form in `site.ts`) |
 
 The form endpoint is public by nature (it is called from the browser). Never put API secrets in
 `NEXT_PUBLIC_*` variables.
@@ -80,13 +80,11 @@ GitHub Pages is not used because its terms restrict commercial sites.
 
 ## Before launch
 
-1. Set up a form service (e.g. Formspree), set `NEXT_PUBLIC_FORM_ENDPOINT`, and **send a real test
-   inquiry** and confirm it arrives. Local tests only verify validation and the disabled state.
-2. Fill `operator` and (optionally) `email` in `src/config/site.ts`.
-3. Review the privacy policy draft (set 制定日; add analytics/form-service names if used).
-4. Confirm the listed prices match your tax treatment (displayed as total amount payable).
-5. Set `NEXT_PUBLIC_SITE_URL` to the final domain and redeploy.
-6. Re-confirm photo licenses listed in `docs/ASSETS.md`.
+1. **Send a real test inquiry** from the live site and confirm it arrives. E2E tests mock Formspree and
+   never send anything.
+2. Review the privacy policy (add analytics names if used).
+3. If a custom domain is added, update `url` in `src/config/site.ts` (or `NEXT_PUBLIC_SITE_URL`).
+4. Re-confirm photo licenses listed in `docs/ASSETS.md`.
 
 ## License
 

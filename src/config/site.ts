@@ -9,15 +9,17 @@ export const site = {
   tagline: "見られるサイトから、選ばれるサイトへ。",
   description:
     "デザインと集客導線を一体で設計するWeb制作スタジオ。LP制作、店舗・企業サイト制作、リニューアルまで。最短72時間で初稿、制作費49,800円から。",
-  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://convert-studio.pages.dev").replace(/\/$/, ""),
+  url: (
+    process.env.NEXT_PUBLIC_SITE_URL || "https://convert-studio.its-yuu-ohnuki.workers.dev"
+  ).replace(/\/$/, ""),
   locale: "ja_JP",
 
   /** Operator shown in the privacy policy. Set before launch. */
-  operator: null as string | null,
+  operator: "CONVERT STUDIO" as string | null,
   /** Public contact email. Set before launch; never commit a private address you don't want public. */
   email: null as string | null,
-  /** Form service endpoint (POST JSON). Empty = form disabled. */
-  formEndpoint: process.env.NEXT_PUBLIC_FORM_ENDPOINT || "",
+  /** Form service endpoint (POST JSON). Public by nature: the browser calls it. */
+  formEndpoint: process.env.NEXT_PUBLIC_FORM_ENDPOINT || "https://formspree.io/f/xdezkkdv",
   /** Social accounts. Only list accounts that actually exist. */
   social: [] as { label: string; href: string }[],
 } as const;
